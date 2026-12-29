@@ -6,6 +6,11 @@ bootloader and TWRP recovery (tested with TWRP `3.7.1_12-Galaxieo`).
 > Warning: this procedure wipes Android and all data on `/data`. Back up
 > anything important first. Linux kernel / Droidian / TWRP flashing is at your
 > own risk.
+>
+> This port is for **experimental use only** and is not a daily-driver
+> release. If flashing or using it damages your device or data, don't blame the
+> maintainer; the maintainer reserves the right to laugh. No warranty or
+> guarantee is provided.
 
 ## Requirements
 

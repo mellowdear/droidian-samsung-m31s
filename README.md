@@ -6,6 +6,10 @@ Exynos 9611 / universal9611).
 > Status: **experimental / WIP**. Phosh boots and displays on the device, but
 > the touchscreen is not working. Do not use as a daily driver.
 
+> **Experimental use only — flash at your own risk.** This port is provided
+> without warranty or guarantees. If something goes wrong, don't blame the
+> maintainer; the maintainer reserves the right to laugh.
+
 ## What works
 
 - Boots the official Droidian API 32 arm64 Phosh rootfs.
