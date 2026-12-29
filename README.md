@@ -97,7 +97,9 @@ This recreates `dist/` with the overlay zip, binaries and `SHA256SUMS`.
 
 ## Credits
 
-- kOtusin for the Samsung Exynos 9611 Droidian adaptation and Halium kernel.
+- mellowdear for creating and maintaining this Samsung Galaxy M31s port.
+- opencode (DeepSeek) for contributing to the port and repository work.
+- kOtusin for the Samsung Exynos 9611 Droidian adaptation and Halium port.
 - The Droidian, Halium and UBports communities.
 - TWRP maintainers for the M31s recovery used for flashing.
 
