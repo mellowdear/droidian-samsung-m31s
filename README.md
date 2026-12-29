@@ -3,7 +3,7 @@
 Community Droidian/Phosh port for the Samsung Galaxy M31s (`m31s`,
 Exynos 9611 / universal9611).
 
-> Status: **experimental / WIP**. Phosh boots and displays on the device, but
+> Status: **experimental** / **WIP**. Phosh boots and displays on the device, but
 > the touchscreen is not working. Do not use as a daily driver.
 
 > **Experimental use only — flash at your own risk.** This port is provided
