@@ -19,10 +19,9 @@ Exynos 9611 / universal9611).
 
 ## Known issues
 
-- **Touchscreen does not work.** The Melfas panel is detected, but touch input
-  does not register; fixing it is future work.
+- **wifi doent work** .
 - This is a WIP community adaptation. Camera, telephony, mobile data, audio,
-  Bluetooth, sensors, suspend and other hardware are not verified.
+  Bluetooth, sensors, suspend and other hardware are not tested .
 - First boot can take several minutes.
 
 ## Fix included since 1.0.0
