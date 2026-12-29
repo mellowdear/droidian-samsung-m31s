@@ -1,0 +1,110 @@
+#!/sbin/sh
+# Droidian for Samsung Galaxy M31s (SM-M317F) rootfs overlay installer.
+# Apply on top of a freshly installed official Droidian API 32 arm64 Phosh rootfs.
+
+OUTFD="/proc/self/fd/$2"
+ZIP="$3"
+WORK="/tmp/droidian-m31s-overlay"
+ROOT="/tmp/droidian-m31s-rootfs"
+MOUNTED=""
+
+ui_print() {
+    echo "ui_print $1" > "$OUTFD"
+    echo "ui_print" > "$OUTFD"
+}
+
+cleanup() {
+    cd /
+    if [ -n "$MOUNTED" ]; then
+        umount "$ROOT" 2>/dev/null || true
+    fi
+    rm -rf "$WORK" "$ROOT"
+}
+
+abort() {
+    ui_print "ERROR: $1"
+    cleanup
+    exit 1
+}
+
+trap cleanup EXIT
+
+ui_print "Droidian M31s rootfs overlay 1.0.0"
+ui_print "Device: Samsung Galaxy M31s (SM-M317F / m31s)"
+
+mount /data 2>/dev/null || true
+[ -f /data/rootfs.img ] || abort "No /data/rootfs.img found. Flash the official Droidian rootfs first."
+
+mkdir -p "$WORK" "$ROOT" || abort "Unable to create temporary directories"
+
+ui_print "Extracting overlay..."
+unzip -o "$ZIP" 'overlay/*' -d "$WORK" >/dev/null 2>&1 || abort "Unable to extract overlay from zip"
+
+ui_print "Mounting /data/rootfs.img..."
+mount /data/rootfs.img "$ROOT" || abort "Unable to mount /data/rootfs.img"
+MOUNTED="yes"
+
+[ -d "$ROOT/etc/systemd/system" ] || abort "Mounted image does not look like a Droidian rootfs"
+[ -x "$ROOT/usr/bin/phosh-session" ] || abort "Official Droidian Phosh rootfs not found (missing phosh-session)"
+
+ui_print "Removing temporary debug overrides..."
+rm -f "$ROOT/etc/systemd/system/boot-debug.service"
+rm -f "$ROOT/etc/systemd/system/sysinit.target.wants/boot-debug.service"
+rm -f "$ROOT/usr/local/sbin/boot-debug.sh"
+rm -f "$ROOT/etc/systemd/system/phosh.service.d/99-debug.conf"
+rm -f "$ROOT/usr/local/sbin/phosh-debug-run.sh"
+rm -f "$ROOT/etc/systemd/system/dbus.service.d/10-debug.conf"
+rmdir "$ROOT/etc/systemd/system/dbus.service.d" 2>/dev/null || true
+rm -f "$ROOT/etc/systemd/system/user@32011.service.d/10-debug.conf"
+rmdir "$ROOT/etc/systemd/system/user@32011.service.d" 2>/dev/null || true
+rm -f "$ROOT/etc/systemd/user/dbus.socket.d/10-no-post.conf"
+rm -f "$ROOT/etc/systemd/user/gcr-ssh-agent.socket.d/10-no-post.conf"
+rm -f "$ROOT/etc/systemd/user/gpg-agent.socket.d/10-no-post.conf"
+rm -f "$ROOT/etc/systemd/user/gpg-agent-ssh.socket.d/10-no-post.conf"
+for d in dbus.socket.d gcr-ssh-agent.socket.d gpg-agent.socket.d gpg-agent-ssh.socket.d; do
+    rmdir "$ROOT/etc/systemd/user/$d" 2>/dev/null || true
+done
+rm -f "$ROOT/etc/systemd/system/systemd-journald.service.d/10-type-simple.conf"
+rmdir "$ROOT/etc/systemd/system/systemd-journald.service.d" 2>/dev/null || true
+rm -f "$ROOT/etc/systemd/system/systemd-journal-flush.service"
+if [ -L "$ROOT/etc/systemd/system/systemd-journald.service" ]; then
+    rm -f "$ROOT/etc/systemd/system/systemd-journald.service"
+fi
+rm -f "$ROOT/system-update"
+rm -f "$ROOT/userdata/boot-debug.log" "$ROOT/userdata/phosh.log" "$ROOT/userdata/journal.log"
+rm -rf "$ROOT/var/cache/package-sideload/bundles/adaptation-samsung-universal9611-api32-arm64_20261228"
+rm -f /data/boot-debug.log /data/phosh.log /data/journal.log
+
+ui_print "Installing M31s overlay files..."
+cp -R "$WORK/overlay/." "$ROOT/" || abort "Unable to copy overlay files"
+
+chown 0:0 \
+    "$ROOT/etc/systemd/journald.conf.d/10-readkmsg-no.conf" \
+    "$ROOT/etc/udev/rules.d/70-m21.rules" \
+    "$ROOT/usr/lib/systemd/system/samsung-hwc.service" \
+    "$ROOT/usr/lib/droid-system-overlay/etc/init/init.disabled.rc" 2>/dev/null || true
+chmod 0755 \
+    "$ROOT/etc/systemd/journald.conf.d" \
+    "$ROOT/etc/udev/rules.d" \
+    "$ROOT/usr/lib/systemd/system" \
+    "$ROOT/usr/lib/droid-system-overlay/etc/init"
+chmod 0644 \
+    "$ROOT/etc/systemd/journald.conf.d/10-readkmsg-no.conf" \
+    "$ROOT/etc/udev/rules.d/70-m21.rules" \
+    "$ROOT/usr/lib/systemd/system/samsung-hwc.service" \
+    "$ROOT/usr/lib/droid-system-overlay/etc/init/init.disabled.rc"
+
+ui_print "Configuring services..."
+mkdir -p "$ROOT/etc/systemd/system/graphical.target.wants"
+ln -sf /usr/lib/systemd/system/phosh.service "$ROOT/etc/systemd/system/graphical.target.wants/phosh.service"
+ln -sf /usr/lib/systemd/system/samsung-hwc.service "$ROOT/etc/systemd/system/graphical.target.wants/samsung-hwc.service"
+ln -sf /dev/null "$ROOT/etc/systemd/system/systemd-resolved.service"
+ln -sf /dev/null "$ROOT/etc/systemd/system/systemd-timesyncd.service"
+
+sync
+
+ui_print "Cleaning up..."
+umount "$ROOT" || abort "Unable to unmount rootfs"
+MOUNTED=""
+
+ui_print "Done. Reboot to Droidian."

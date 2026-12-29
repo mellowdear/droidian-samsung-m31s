@@ -1,0 +1,55 @@
+diff --git a/arch/arm64/configs/exynos9611-m31s_defconfig b/arch/arm64/configs/exynos9611-m31s_defconfig
+index 0dc296510643..1c4a52ff3e0d 100755
+--- a/arch/arm64/configs/exynos9611-m31s_defconfig
++++ b/arch/arm64/configs/exynos9611-m31s_defconfig
+@@ -582,7 +582,8 @@ CONFIG_RANDOMIZE_MODULE_REGION_FULL=y
+ #
+ # Boot options
+ #
+-CONFIG_CMDLINE=""
++CONFIG_CMDLINE="console=tty0 droidian.lvm.prefer"
++CONFIG_CMDLINE_EXTEND=y
+ # CONFIG_EFI is not set
+ # CONFIG_BUILD_ARM64_APPENDED_DTB_IMAGE is not set
+ # CONFIG_UH is not set
+diff --git a/drivers/input/touchscreen/melfas/mss100/melfas_mss100.c b/drivers/input/touchscreen/melfas/mss100/melfas_mss100.c
+index 180de9ef7c3e..e1c4ec73fe4a 100644
+--- a/drivers/input/touchscreen/melfas/mss100/melfas_mss100.c
++++ b/drivers/input/touchscreen/melfas/mss100/melfas_mss100.c
+@@ -1406,7 +1406,6 @@ static void mms_read_info_work(struct work_struct *work)
+ 			work_read_info.work);
+ 
+ 	input_log_fix();
+-	mms_run_rawdata(info, true);
+ 	info->info_work_done = true;
+ }
+ static void mms_set_input_prop_proximity(struct mms_ts_info *info, struct input_dev *dev)
+@@ -1707,7 +1706,6 @@ static int mms_probe(struct i2c_client *client, const struct i2c_device_id *id)
+ 
+ 	INIT_DELAYED_WORK(&info->work_print_info, mms_ts_print_info_work);
+ 	INIT_DELAYED_WORK(&info->work_read_info, mms_read_info_work);
+-	schedule_delayed_work(&info->work_read_info, msecs_to_jiffies(5000));
+ 
+ 	mutex_init(&info->sponge_mutex);
+ 
+@@ -1723,6 +1721,7 @@ static int mms_probe(struct i2c_client *client, const struct i2c_device_id *id)
+ 	device_init_wakeup(&client->dev, true);
+ 	info->init = false;
+ 	info->ic_status = PWR_ON;
++	info->info_work_done = true;
+ 	input_info(true, &client->dev,
+ 		"MELFAS %s Touchscreen is initialized successfully\n", CHIP_NAME);
+ 	input_log_fix();
+diff --git a/drivers/input/touchscreen/melfas/mss100/melfas_mss100_mod.c b/drivers/input/touchscreen/melfas/mss100/melfas_mss100_mod.c
+index 6b02446a217a..688fd6ae103a 100644
+--- a/drivers/input/touchscreen/melfas/mss100/melfas_mss100_mod.c
++++ b/drivers/input/touchscreen/melfas/mss100/melfas_mss100_mod.c
+@@ -763,6 +763,8 @@ int mms_parse_devicetree(struct device *dev, struct mms_ts_info *info)
+ 	if (of_property_read_string(np, "melfas,fw_name", &info->dtdata->fw_name))
+ 		input_err(true, dev, "Failed to get fw_name property\n");
+ 
++	info->dtdata->fw_name = "tsp_melfas/mss100_a51.fw";
++
+ 	info->dtdata->support_lpm = of_property_read_bool(np, "melfas,support_lpm");
+ 	info->dtdata->support_ear_detect = of_property_read_bool(np, "support_ear_detect_mode");
+ 	info->dtdata->support_fod = of_property_read_bool(np, "support_fod");	
